@@ -83,4 +83,11 @@ If you want to support the developer:
 
 <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'D6L120QPE4');kofiwidget2.draw();</script>
 
+## Versión optimizada de Ángel (0.4.8)
 
+- Sin telemetría, analítica, informes de fallos, comprobación de actualizaciones ni configuración remota. La aplicación solo se conecta a DuckDuckGo/Duck.ai, al servidor WebDAV que configure el usuario y a los servicios que este invoque expresamente (por ejemplo, la descarga del conversor de documentos o los enlaces de soporte que pulse).
+- Copia de seguridad de Android desactivada (`allowBackup=false`).
+- Publicación optimizada: minificación, reducción de recursos y compresión de PNG; dependencias sin uso retiradas.
+- GitHub Actions (`.github/workflows/android-apk.yml`) compila la APK de publicación en cada cambio en `main`, con el botón manual y con etiquetas `v*`, la sube como artefacto y la publica en GitHub Release como `v<versión>`. Si existen los secretos `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` firma con esa clave; si no, usa una firma temporal de depuración, que puede obligar a desinstalar una versión firmada con otra clave antes de instalar.
+
+— Ángel

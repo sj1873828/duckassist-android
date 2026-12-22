@@ -13,8 +13,8 @@ android {
         applicationId "org.duckassist.app"
         minSdk 24
         targetSdk 35
-        versionCode 252
-        versionName "0.4.7"
+        versionCode 253
+        versionName "0.4.8"
         manifestPlaceholders = [appName: "@string/app_name"]
     }
 
@@ -55,10 +55,14 @@ android {
             manifestPlaceholders = [appName: "@string/app_name"]
             debuggable false
             minifyEnabled true
+            shrinkResources true
+            crunchPngs true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             def releaseSigning = signingConfigs.findByName('release')
             if (releaseSigning != null && releaseSigning.storeFile != null) {
                 signingConfig releaseSigning
+            } else {
+                signingConfig signingConfigs.debug
             }
         }
     }
@@ -88,6 +92,4 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
-    implementation 'com.github.woheller69:FreeDroidWarn:V1.13'
-    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 }

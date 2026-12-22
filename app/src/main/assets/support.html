@@ -647,41 +647,6 @@
             }
         }
 
-        function applyStats(downloads, stars) {
-            if (downloads !== undefined && downloads !== null && !isNaN(downloads)) {
-                const formatted = Number(downloads).toLocaleString();
-                const dElem = document.getElementById('downloadCount');
-                const bElem = document.getElementById('badgeDownloadValue');
-                if (dElem) dElem.textContent = formatted;
-                if (bElem) bElem.textContent = formatted;
-            }
-            if (stars !== undefined && stars !== null && !isNaN(stars)) {
-                const sElem = document.getElementById('starCount');
-                if (sElem) sElem.innerHTML = `★ ${Number(stars).toLocaleString()}`;
-            }
-        }
-
-        window.updateLiveStats = function (downloads, stars) {
-            applyStats(downloads, stars);
-        };
-
-        function initStats() {
-            // Read stats from Android native bridge if available
-            if (typeof AndroidSupport !== 'undefined' && AndroidSupport.getRepoStatsJson) {
-                try {
-                    const stats = JSON.parse(AndroidSupport.getRepoStatsJson());
-                    if (stats) {
-                        applyStats(stats.downloads, stats.stars);
-                    }
-                } catch (e) {
-                    console.error('Error parsing stats JSON', e);
-                }
-            }
-
-            // Also attempt live fetch in background
-            fetchRepoStats();
-        }
-
         // Initialize version and statistics
         document.addEventListener('DOMContentLoaded', () => {
             if (typeof AndroidSupport !== 'undefined' && AndroidSupport.getAppVersion) {
@@ -690,46 +655,8 @@
                     document.getElementById('appVersion').textContent = 'v' + version;
                 }
             }
-            initStats();
         });
 
-        async function fetchRepoStats() {
-            try {
-                // Fetch releases to calculate total downloads
-                const relRes = await fetch('https://api.github.com/repos/diekaiju/duckAssist/releases');
-                if (relRes.ok) {
-                    const releases = await relRes.json();
-                    let totalDownloads = 0;
-                    if (Array.isArray(releases)) {
-                        releases.forEach(rel => {
-                            if (Array.isArray(rel.assets)) {
-                                rel.assets.forEach(asset => {
-                                    totalDownloads += (asset.download_count || 0);
-                                });
-                            }
-                        });
-                    }
-                    if (totalDownloads > 0) {
-                        applyStats(totalDownloads, null);
-                    }
-                }
-            } catch (e) {
-                // Keep current cached / default stats
-            }
-
-            try {
-                // Fetch repo for star count
-                const repoRes = await fetch('https://api.github.com/repos/diekaiju/duckAssist');
-                if (repoRes.ok) {
-                    const repoData = await repoRes.json();
-                    if (repoData && repoData.stargazers_count !== undefined) {
-                        applyStats(null, repoData.stargazers_count);
-                    }
-                }
-            } catch (e) {
-                // Keep current cached / default stats
-            }
-        }
     </script>
 </body>
 

@@ -59,7 +59,6 @@ import android.content.BroadcastReceiver;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.MediaScannerConnection;
-import android.os.StrictMode;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -69,9 +68,7 @@ import java.util.Locale;
 import android.speech.tts.TextToSpeech;
 
 import androidx.webkit.URLUtilCompat;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import org.woheller69.freeDroidWarn.FreeDroidWarn;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
@@ -478,8 +475,7 @@ public class MainActivity extends Activity {
             "        if (document.getElementById('ai-rtl-resolver-style')) return;" +
             "        var style = document.createElement('style');" +
             "        style.id = 'ai-rtl-resolver-style';" +
-            "        style.textContent = \"@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap'); \" +" +
-            "            \".rtl, [dir=\\\"rtl\\\"], .vazir, .user-message-bubble-color { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Arial, sans-serif !important; } \" +" +
+            "        style.textContent = \            "            \".rtl, [dir=\\\"rtl\\\"], .vazir, .user-message-bubble-color { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Arial, sans-serif !important; } \" +" +
             "            \"[dir=\\\"rtl\\\"] { direction: rtl !important; text-align: right !important; } \" +" +
             "            \"[dir=\\\"ltr\\\"] { direction: ltr !important; text-align: left !important; } \" +" +
             "            \"[dir=\\\"rtl\\\"] ul, [dir=\\\"rtl\\\"] ol { padding-right: 1.5em !important; padding-left: 0 !important; } \" +" +
@@ -1520,9 +1516,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        StrictMode.VmPolicy.Builder StrictBuilder = new StrictMode.VmPolicy.Builder();
-        StrictMode.setVmPolicy(StrictBuilder.build());
-
         setActivityTheme();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -1563,7 +1556,7 @@ public class MainActivity extends Activity {
         }
         webSettings.setCacheMode(WebSettings.LOAD_DEFAULT);
         webSettings.setDatabaseEnabled(true);
-        webSettings.setDomStorageEnabled(true);
+        webSettings.setOffscreenPreRaster(true);
         webSettings.setSaveFormData(false);
         webSettings.setGeolocationEnabled(false);
 
@@ -2867,23 +2860,7 @@ public class MainActivity extends Activity {
                     return BuildConfig.VERSION_NAME;
                 }
 
-                @JavascriptInterface
-                public String getRepoStatsJson() {
-                    SharedPreferences prefs = getSharedPreferences("duck_assist_prefs", MODE_PRIVATE);
-                    int downloads = prefs.getInt("github_downloads_count", 160);
-                    int stars = prefs.getInt("github_stars_count", 87);
-                    try {
-                        org.json.JSONObject obj = new org.json.JSONObject();
-                        obj.put("downloads", downloads);
-                        obj.put("stars", stars);
-                        return obj.toString();
-                    } catch (Exception e) {
-                        return "{\"downloads\":160,\"stars\":87}";
-                    }
-                }
             }, "AndroidSupport");
-
-            fetchGitHubStatsAsync(webView);
 
             webView.loadUrl("file:///android_asset/support.html");
             supportDialog.setContentView(webView);
@@ -2895,90 +2872,6 @@ public class MainActivity extends Activity {
                 window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             }
         });
-    }
-
-    private void fetchGitHubStatsAsync(final WebView supportWebView) {
-        new Thread(() -> {
-            try {
-                int downloads = 0;
-                int stars = -1;
-
-                // 1. Fetch releases for download count
-                java.net.URL releasesUrl = new java.net.URL("https://api.github.com/repos/diekaiju/duckAssist/releases");
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) releasesUrl.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setRequestProperty("User-Agent", "duckAssist-Android");
-                conn.setConnectTimeout(6000);
-                conn.setReadTimeout(6000);
-
-                if (conn.getResponseCode() == 200) {
-                    java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = in.readLine()) != null) {
-                        sb.append(line);
-                    }
-                    in.close();
-                    org.json.JSONArray releases = new org.json.JSONArray(sb.toString());
-                    for (int i = 0; i < releases.length(); i++) {
-                        org.json.JSONObject rel = releases.getJSONObject(i);
-                        org.json.JSONArray assets = rel.optJSONArray("assets");
-                        if (assets != null) {
-                            for (int j = 0; j < assets.length(); j++) {
-                                downloads += assets.getJSONObject(j).optInt("download_count", 0);
-                            }
-                        }
-                    }
-                }
-                conn.disconnect();
-
-                // 2. Fetch repository metadata for star count
-                java.net.URL repoUrl = new java.net.URL("https://api.github.com/repos/diekaiju/duckAssist");
-                java.net.HttpURLConnection repoConn = (java.net.HttpURLConnection) repoUrl.openConnection();
-                repoConn.setRequestMethod("GET");
-                repoConn.setRequestProperty("User-Agent", "duckAssist-Android");
-                repoConn.setConnectTimeout(6000);
-                repoConn.setReadTimeout(6000);
-
-                if (repoConn.getResponseCode() == 200) {
-                    java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(repoConn.getInputStream()));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = in.readLine()) != null) {
-                        sb.append(line);
-                    }
-                    in.close();
-                    org.json.JSONObject repoJson = new org.json.JSONObject(sb.toString());
-                    stars = repoJson.optInt("stargazers_count", -1);
-                }
-                repoConn.disconnect();
-
-                SharedPreferences prefs = getSharedPreferences("duck_assist_prefs", MODE_PRIVATE);
-                SharedPreferences.Editor editor = prefs.edit();
-                if (downloads > 0) {
-                    editor.putInt("github_downloads_count", downloads);
-                }
-                if (stars >= 0) {
-                    editor.putInt("github_stars_count", stars);
-                }
-                editor.apply();
-
-                final int finalDownloads = (downloads > 0) ? downloads : prefs.getInt("github_downloads_count", 160);
-                final int finalStars = (stars >= 0) ? stars : prefs.getInt("github_stars_count", 87);
-
-                if (supportWebView != null) {
-                    runOnUiThread(() -> {
-                        try {
-                            supportWebView.evaluateJavascript("if (typeof window.updateLiveStats === 'function') { window.updateLiveStats(" + finalDownloads + ", " + finalStars + "); }", null);
-                        } catch (Throwable t) {
-                            Log.e(TAG, "Error updating stats in support webview", t);
-                        }
-                    });
-                }
-            } catch (Throwable t) {
-                Log.e(TAG, "Failed to fetch GitHub stats", t);
-            }
-        }).start();
     }
 
     private String getDefaultScriptsJson() {
