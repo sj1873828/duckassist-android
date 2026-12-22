@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración de duckAssist</title>
+    <style>
+        :root {
+            --bg-color: #16171a;
+            --card-bg: #212226;
+            --card-hover: #27282d;
+            --accent-color: #de5833;
+            --accent-hover: #e06948;
+            --text-primary: #f5f6f7;
+            --text-secondary: #9fa2a6;
+            --border-color: #2c2d30;
+            --input-bg: #191a1d;
+            --toggle-bg: #3e4045;
+            --danger-color: #e5484d;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #f7f7f7;
+                --card-bg: #ffffff;
+                --card-hover: #f1f2f4;
+                --accent-color: #de5833;
+                --accent-hover: #e06948;
+                --text-primary: #222222;
+                --text-secondary: #656565;
+                --border-color: #e5e5e5;
+                --input-bg: #fdfdfd;
+                --toggle-bg: #d5d5d5;
+                --danger-color: #dc2626;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(12px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        header {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--accent-color);
+        }
+
+        h1 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s, color 0.2s;
+            width: 34px;
+            height: 34px;
+        }
+
+        .close-btn:hover {
+            background-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+
+        .section-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0 8px 0;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-color);
+        }
+
+        .icon-add-btn {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.2s;
+            line-height: 1;
+        }
+
+        .icon-add-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .icon-add-btn:active {
+            transform: scale(0.92);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-info {
+            flex: 1;
+            margin-right: 16px;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Switch toggle style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: .2s ease;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .2s ease;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Preset cards */
+        .preset-card {
+            background-color: var(--card-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .preset-card.active-preset {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
+
+        .preset-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .preset-select-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .preset-select-btn.is-active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .preset-delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .preset-delete-btn:hover {
+            background-color: rgba(229, 72, 77, 0.12);
+        }
+
+        /* Input field styles */
+        .input-group {
+            margin-top: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            height: 38px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(222, 88, 51, 0.2);
+        }
+
+        textarea {
+            width: 100%;
+            height: 75px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            line-height: 1.4;
+            resize: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(222, 88, 51, 0.2);
+        }
+
+        /* Action button styles */
+        .action-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title-container">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <h1>Configuración</h1>
+            </div>
+            <button type="button" class="close-btn" onclick="cancel()" aria-label="Cerrar configuración">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </header>
+
+        <form id="settingsForm" onsubmit="event.preventDefault();">
+            <div class="section-title">General</div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Panel inferior (Asistente)</div>
+                    <div class="setting-desc">Usar panel inferior para activaciones del Asistente</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="use_drawer_assistant">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Panel inferior (Compartir)</div>
+                    <div class="setting-desc">Usar panel inferior al compartir texto y documentos</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="use_drawer_shared">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Lectura por TTS encima de Auto Voice Assistant -->
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Lectura por TTS</div>
+                    <div class="setting-desc">Lee en voz alta cualquier texto copiado al portapapeles dentro de la aplicación</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="tts_read_clipboard">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Asistente de voz automático</div>
+                    <div class="setting-desc">Iniciar chat de voz automáticamente cuando comience el Asistente</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="trigger_voice_assistant">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Continuar último chat (Compartir)</div>
+                    <div class="setting-desc">Reanudar automáticamente la última conversación activa al compartir texto, enlaces o documentos</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="continue_last_chat">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Enfoque automático y teclado</div>
+                    <div class="setting-desc">Enfocar automáticamente el cuadro de texto y abrir el teclado al abrir la app</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="auto_focus_keyboard">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Dirección de texto RTL</div>
+                    <div class="setting-desc">Detectar y alinear automáticamente textos en árabe, persa o urdu de derecha a izquierda</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="rtl_resolver">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Nuevo mecanismo de subida</div>
+                    <div class="setting-desc">Habilitar conversión de documentos sin conexión y división de PDF multipágina antes de subir</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="use_new_upload">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="section-header-row">
+                <div class="section-title">Sufijos de Prompts</div>
+                <button type="button" class="icon-add-btn" id="addPresetBtn" onclick="addNewPreset()" title="Agregar nuevo prompt">+</button>
+            </div>
+
+            <div id="presetsListContainer">
+                <!-- Dynamic prompt presets rendered here -->
+            </div>
+
+            <div class="input-group" style="margin-top: 16px;">
+                <label class="input-label" for="shared_doc_suffix">Sufijo para Documentos Compartidos</label>
+                <textarea id="shared_doc_suffix" placeholder="Sufijo opcional para archivos compartidos (ej. Resume este documento)"></textarea>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Datos y Privacidad</div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Visor de chats guardados</div>
+                    <div class="setting-desc">Explora y lee todas tus conversaciones guardadas sin conexión.</div>
+                </div>
+                <button type="button" class="action-btn" onclick="openChatsViewer()">Ver</button>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Scripts Personalizados</div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Scripts de usuario</div>
+                    <div class="setting-desc">Añade, edita, activa o desactiva JavaScript y UserScripts personalizados</div>
+                </div>
+                <button type="button" class="action-btn" onclick="openScriptsManager()">Scripts</button>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Servidor Webdav</div>
+
+            <div class="input-group">
+                <label class="input-label" for="webdav_url">URL del Servidor WebDAV</label>
+                <input type="text" id="webdav_url" value="http://192.168.1.116/dav/duckassit/" placeholder="http://192.168.1.116/dav/duckassit/">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="webdav_user">Usuario</label>
+                <input type="text" id="webdav_user" placeholder="Usuario WebDAV">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="webdav_pass">Contraseña</label>
+                <input type="text" id="webdav_pass" placeholder="Contraseña WebDAV" style="-webkit-text-security: disc;">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 12px; margin-bottom: 12px;">
+                <button type="button" class="action-btn" onclick="testWebdavSync()" style="flex: 1;">Sincronizar WebDAV ahora</button>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Gestión de Parámetros</div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px; border-bottom: 1px solid var(--border-color);">
+                <div class="setting-info" style="margin-right: 0;">
+                    <div class="setting-label">Copia de seguridad de parámetros</div>
+                    <div class="setting-desc">Exporta o importa todos los parámetros configurados en la app en formato JSON.</div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 4px;">
+                    <button type="button" class="action-btn" id="exportJsonBtn" onclick="exportParametersJson()" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Exportar JSON
+                    </button>
+                    <button type="button" class="action-btn" id="importJsonBtn" onclick="toggleImportArea()" style="flex: 1; background-color: var(--toggle-bg); color: var(--text-primary); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Importar JSON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Import Container Area -->
+            <div id="importAreaContainer" style="display: none; background-color: var(--card-hover); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-top: 10px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Pegar contenido JSON</span>
+                    <button type="button" onclick="toggleImportArea(false)" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px; padding: 2px 6px;">✕</button>
+                </div>
+                <textarea id="importJsonTextarea" placeholder="Pega aquí el contenido JSON a importar..." style="height: 110px; font-family: monospace; font-size: 12px;"></textarea>
+                <div id="importStatusMsg" style="display: none; margin-top: 8px; font-size: 12.5px; line-height: 1.4; border-radius: 6px; padding: 8px 10px;"></div>
+                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+                    <button type="button" class="action-btn" onclick="toggleImportArea(false)" style="background-color: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">Cancelar</button>
+                    <button type="button" class="action-btn" onclick="processImportJson()">Importar</button>
+                </div>
+            </div>
+
+            <div id="exportStatusMsg" style="display: none; background: rgba(34, 197, 94, 0.12); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; margin-top: 10px; text-align: center; font-weight: 500;">
+                ✓ Parámetros exportados y copiados al portapapeles
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Soporte y Acerca de</div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-label">Apoyar al desarrollador</div>
+                    <div class="setting-desc">Donaciones, estadísticas de descarga y repositorio del proyecto.</div>
+                </div>
+                <button type="button" class="action-btn" onclick="openSupportPage()">Apoyar</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let lastHeight = window.innerHeight;
+        let promptPresets = [];
+        let activePromptId = '';
+
+        function renderPresets() {
+            const container = document.getElementById('presetsListContainer');
+            container.innerHTML = '';
+
+            if (promptPresets.length === 0) {
+                promptPresets.push({
+                    id: 'preset_' + Date.now(),
+                    title: 'Principal',
+                    prompt: ''
+                });
+                activePromptId = promptPresets[0].id;
+            }
+
+            promptPresets.forEach((preset, index) => {
+                const card = document.createElement('div');
+                card.className = 'preset-card' + (preset.id === activePromptId ? ' active-preset' : '');
+                card.dataset.id = preset.id;
+
+                const isActive = preset.id === activePromptId;
+                const shortcutVal = preset.shortcut || ('/' + (index + 1));
+                const useCount = preset.use_count || 0;
+
+                card.innerHTML = `
+                    <div class="preset-card-header">
+                        <button type="button" class="preset-select-btn ${isActive ? 'is-active' : ''}" onclick="selectPreset('${preset.id}')">
+                            ${isActive ? '✓ Seleccionado' : 'Seleccionar'}
+                        </button>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 11px; opacity: 0.7; color: var(--text-secondary);">Usado ${useCount} veces</span>
+                            ${promptPresets.length > 1 ? `
+                                <button type="button" class="preset-delete-btn" onclick="deletePreset('${preset.id}')" title="Eliminar prompt">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                    Eliminar
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <div class="input-group" style="flex: 2; margin-top: 0;">
+                            <label class="input-label">Título del prompt</label>
+                            <input type="text" class="preset-title" value="${escapeHtml(preset.title)}" placeholder="Ej: Explicar sencillo, Resumen..." oninput="updatePresetTitle('${preset.id}', this.value)">
+                        </div>
+                        <div class="input-group" style="flex: 1; min-width: 110px; margin-top: 0;">
+                            <label class="input-label">Atajo (con /)</label>
+                            <input type="text" class="preset-shortcut" value="${escapeHtml(shortcutVal)}" placeholder="/atajo" oninput="updatePresetShortcut('${preset.id}', this.value)" onblur="formatPresetShortcut('${preset.id}', this)">
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top: 10px;">
+                        <label class="input-label">Texto del prompt (Sufijo)</label>
+                        <textarea class="preset-prompt" placeholder="Texto del prompt que se añadirá..." oninput="updatePresetPrompt('${preset.id}', this.value)">${escapeHtml(preset.prompt)}</textarea>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Re-bind focus auto-scroll
+            container.querySelectorAll('textarea, input[type="text"]').forEach(el => {
+                el.addEventListener('focus', () => {
+                    setTimeout(() => {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                });
+                el.addEventListener('blur', autoSave);
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function addNewPreset() {
+            const newId = 'preset_' + Date.now();
+            const nextNum = promptPresets.length + 1;
+            promptPresets.push({
+                id: newId,
+                title: 'Nuevo Prompt ' + nextNum,
+                shortcut: '/prompt' + nextNum,
+                prompt: '',
+                use_count: 0
+            });
+            activePromptId = newId;
+            renderPresets();
+            autoSave();
+
+            setTimeout(() => {
+                const newCard = document.querySelector(`.preset-card[data-id="${newId}"] input[type="text"]`);
+                if (newCard) {
+                    newCard.focus();
+                    newCard.select();
+                }
+            }, 100);
+        }
+
+        function selectPreset(id) {
+            activePromptId = id;
+            renderPresets();
+            autoSave();
+        }
+
+        function deletePreset(id) {
+            if (promptPresets.length <= 1) return;
+            promptPresets = promptPresets.filter(p => p.id !== id);
+            if (activePromptId === id) {
+                activePromptId = promptPresets.length > 0 ? promptPresets[0].id : '';
+            }
+            renderPresets();
+            autoSave();
+        }
+
+        let autoSaveTimer = null;
+        function scheduleAutoSave() {
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                autoSaveTimer = null;
+                autoSave();
+            }, 600);
+        }
+
+        function updatePresetTitle(id, newTitle) {
+            const p = promptPresets.find(item => item.id === id);
+            if (p) {
+                p.title = newTitle;
+                scheduleAutoSave();
+            }
+        }
+
+        function updatePresetShortcut(id, newShortcut) {
+            const p = promptPresets.find(item => item.id === id);
+            if (p) {
+                p.shortcut = newShortcut;
+                scheduleAutoSave();
+            }
+        }
+
+        function formatPresetShortcut(id, inputEl) {
+            const p = promptPresets.find(item => item.id === id);
+            if (p && inputEl) {
+                let val = (inputEl.value || '').trim();
+                if (val && !val.startsWith('/')) {
+                    val = '/' + val;
+                }
+                inputEl.value = val;
+                p.shortcut = val;
+                autoSave();
+            }
+        }
+
+        function updatePresetPrompt(id, newPrompt) {
+            const p = promptPresets.find(item => item.id === id);
+            if (p) {
+                p.prompt = newPrompt;
+                scheduleAutoSave();
+            }
+        }
+
+        function syncMutualExclusivity() {
+            const autoFocusCb = document.getElementById('auto_focus_keyboard');
+            const promptLaunchCb = document.getElementById('prompt_on_launch');
+
+            if (autoFocusCb && promptLaunchCb) {
+                if (autoFocusCb.checked) {
+                    promptLaunchCb.checked = false;
+                    promptLaunchCb.disabled = true;
+                    promptLaunchCb.closest('.setting-row').style.opacity = '0.4';
+                    promptLaunchCb.closest('.setting-row').style.pointerEvents = 'none';
+                } else if (promptLaunchCb.checked) {
+                    autoFocusCb.checked = false;
+                    autoFocusCb.disabled = true;
+                    autoFocusCb.closest('.setting-row').style.opacity = '0.4';
+                    autoFocusCb.closest('.setting-row').style.pointerEvents = 'none';
+                } else {
+                    promptLaunchCb.disabled = false;
+                    autoFocusCb.disabled = false;
+                    promptLaunchCb.closest('.setting-row').style.opacity = '1';
+                    promptLaunchCb.closest('.setting-row').style.pointerEvents = 'auto';
+                    autoFocusCb.closest('.setting-row').style.opacity = '1';
+                    autoFocusCb.closest('.setting-row').style.pointerEvents = 'auto';
+                }
+            }
+        }
+
+        function autoSave() {
+            const promptLaunchEl = document.getElementById('prompt_on_launch');
+            const activePreset = promptPresets.find(p => p.id === activePromptId);
+            const activeSuffix = activePreset ? activePreset.prompt : '';
+
+            const data = {
+                use_drawer_assistant: document.getElementById('use_drawer_assistant').checked,
+                use_drawer_shared: document.getElementById('use_drawer_shared').checked,
+                tts_read_clipboard: document.getElementById('tts_read_clipboard').checked,
+                trigger_voice_assistant: document.getElementById('trigger_voice_assistant').checked,
+                continue_last_chat: document.getElementById('continue_last_chat').checked,
+                auto_focus_keyboard: document.getElementById('auto_focus_keyboard').checked,
+                rtl_resolver: document.getElementById('rtl_resolver') ? document.getElementById('rtl_resolver').checked : false,
+                use_new_upload: document.getElementById('use_new_upload') ? document.getElementById('use_new_upload').checked : true,
+                prompt_on_launch: promptLaunchEl ? promptLaunchEl.checked : false,
+                ask_duck_suffix: activeSuffix,
+                shared_doc_suffix: document.getElementById('shared_doc_suffix').value,
+                webdav_url: document.getElementById('webdav_url').value,
+                webdav_user: document.getElementById('webdav_user').value,
+                webdav_pass: document.getElementById('webdav_pass').value,
+                prompt_presets: JSON.stringify(promptPresets),
+                active_prompt_id: activePromptId
+            };
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.saveSettingsAuto) {
+                AndroidSettings.saveSettingsAuto(JSON.stringify(data));
+            }
+        }
+
+        function testWebdavSync() {
+            autoSave();
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.syncWebdavNow) {
+                AndroidSettings.syncWebdavNow();
+            } else if (typeof AndroidSettings !== 'undefined' && AndroidSettings.showToast) {
+                AndroidSettings.showToast('Sincronización WebDAV iniciada');
+            }
+        }
+
+        function refreshFromAndroidSettings() {
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.getSettingsJson) {
+                try {
+                    const settings = JSON.parse(AndroidSettings.getSettingsJson());
+                    if (settings.shared_doc_suffix !== undefined) {
+                        document.getElementById('shared_doc_suffix').value = settings.shared_doc_suffix || '';
+                    }
+                    let loadedPresets = [];
+                    if (settings.prompt_presets && typeof settings.prompt_presets === 'string') {
+                        loadedPresets = JSON.parse(settings.prompt_presets);
+                    } else if (Array.isArray(settings.prompt_presets)) {
+                        loadedPresets = settings.prompt_presets;
+                    }
+                    if (Array.isArray(loadedPresets) && loadedPresets.length > 0) {
+                        promptPresets = loadedPresets;
+                        activePromptId = settings.active_prompt_id || promptPresets[0].id;
+                        renderPresets();
+                    }
+                } catch (e) {
+                    console.error('Error refreshing settings from Android:', e);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.getSettingsJson) {
+                try {
+                    const settings = JSON.parse(AndroidSettings.getSettingsJson());
+                    document.getElementById('use_drawer_assistant').checked = settings.use_drawer_assistant;
+                    document.getElementById('use_drawer_shared').checked = settings.use_drawer_shared;
+                    document.getElementById('tts_read_clipboard').checked = settings.tts_read_clipboard || false;
+                    document.getElementById('trigger_voice_assistant').checked = settings.trigger_voice_assistant;
+                    document.getElementById('continue_last_chat').checked = settings.continue_last_chat || false;
+                    document.getElementById('auto_focus_keyboard').checked = settings.auto_focus_keyboard !== undefined ? settings.auto_focus_keyboard : false;
+                    const rtlResolverEl = document.getElementById('rtl_resolver');
+                    if (rtlResolverEl) {
+                        rtlResolverEl.checked = settings.rtl_resolver || false;
+                    }
+                    const useNewUploadEl = document.getElementById('use_new_upload');
+                    if (useNewUploadEl) {
+                        useNewUploadEl.checked = settings.use_new_upload !== undefined ? settings.use_new_upload : true;
+                    }
+                    const promptLaunchEl = document.getElementById('prompt_on_launch');
+                    if (promptLaunchEl) {
+                        promptLaunchEl.checked = settings.prompt_on_launch || false;
+                    }
+                    document.getElementById('shared_doc_suffix').value = settings.shared_doc_suffix || '';
+                    document.getElementById('webdav_url').value = settings.webdav_url || 'http://192.168.1.116/dav/duckassit/';
+                    document.getElementById('webdav_user').value = settings.webdav_user || '';
+                    document.getElementById('webdav_pass').value = settings.webdav_pass || '';
+
+                    // Load prompt presets
+                    try {
+                        if (settings.prompt_presets && typeof settings.prompt_presets === 'string') {
+                            promptPresets = JSON.parse(settings.prompt_presets);
+                        } else if (Array.isArray(settings.prompt_presets)) {
+                            promptPresets = settings.prompt_presets;
+                        }
+                    } catch (e) {
+                        promptPresets = [];
+                    }
+
+                    if (!Array.isArray(promptPresets) || promptPresets.length === 0) {
+                        promptPresets = [{
+                            id: 'preset_1',
+                            title: 'Principal',
+                            shortcut: '/principal',
+                            prompt: settings.ask_duck_suffix || '',
+                            use_count: 0
+                        }];
+                    } else {
+                        promptPresets.forEach((p, idx) => {
+                            if (!p.shortcut) {
+                                const clean = (p.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                                p.shortcut = '/' + (clean || ('p' + (idx + 1)));
+                            }
+                            if (typeof p.use_count !== 'number') {
+                                p.use_count = 0;
+                            }
+                        });
+                    }
+
+                    activePromptId = settings.active_prompt_id || (promptPresets[0] ? promptPresets[0].id : '');
+                    renderPresets();
+                } catch (e) {
+                    console.error('Error loading settings from Android:', e);
+                }
+            } else {
+                renderPresets();
+            }
+
+            syncMutualExclusivity();
+
+            const autoFocusCb = document.getElementById('auto_focus_keyboard');
+            const promptLaunchCb = document.getElementById('prompt_on_launch');
+
+            if (autoFocusCb) {
+                autoFocusCb.addEventListener('change', () => {
+                    syncMutualExclusivity();
+                    autoSave();
+                });
+            }
+
+            if (promptLaunchCb) {
+                promptLaunchCb.addEventListener('change', () => {
+                    syncMutualExclusivity();
+                    autoSave();
+                });
+            }
+
+            // Auto-save checkboxes on change
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                if (cb !== autoFocusCb && cb !== promptLaunchCb) {
+                    cb.addEventListener('change', autoSave);
+                }
+            });
+
+            const sharedDocTextarea = document.getElementById('shared_doc_suffix');
+            if (sharedDocTextarea) {
+                sharedDocTextarea.addEventListener('blur', autoSave);
+                sharedDocTextarea.addEventListener('input', scheduleAutoSave);
+                sharedDocTextarea.addEventListener('focus', () => {
+                    setTimeout(() => {
+                        sharedDocTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                });
+            }
+
+            ['webdav_url', 'webdav_user', 'webdav_pass'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('blur', autoSave);
+                    el.addEventListener('change', autoSave);
+                    el.addEventListener('focus', () => {
+                        setTimeout(() => {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 300);
+                    });
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                const currentHeight = window.innerHeight;
+                if (currentHeight - lastHeight > 150) {
+                    if (document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT')) {
+                        document.activeElement.blur();
+                    }
+                }
+                lastHeight = currentHeight;
+            });
+        });
+
+        function exportParametersJson() {
+            try {
+                const promptLaunchEl = document.getElementById('prompt_on_launch');
+                const rtlResolverEl = document.getElementById('rtl_resolver');
+                const useNewUploadEl = document.getElementById('use_new_upload');
+                const activePreset = promptPresets.find(p => p.id === activePromptId);
+                const activeSuffix = activePreset ? activePreset.prompt : '';
+
+                const exportData = {
+                    use_drawer_assistant: Boolean(document.getElementById('use_drawer_assistant').checked),
+                    use_drawer_shared: Boolean(document.getElementById('use_drawer_shared').checked),
+                    tts_read_clipboard: Boolean(document.getElementById('tts_read_clipboard').checked),
+                    trigger_voice_assistant: Boolean(document.getElementById('trigger_voice_assistant').checked),
+                    continue_last_chat: Boolean(document.getElementById('continue_last_chat').checked),
+                    auto_focus_keyboard: Boolean(document.getElementById('auto_focus_keyboard').checked),
+                    rtl_resolver: Boolean(rtlResolverEl ? rtlResolverEl.checked : false),
+                    use_new_upload: Boolean(useNewUploadEl ? useNewUploadEl.checked : true),
+                    prompt_on_launch: Boolean(promptLaunchEl ? promptLaunchEl.checked : false),
+                    ask_duck_suffix: String(activeSuffix),
+                    shared_doc_suffix: String(document.getElementById('shared_doc_suffix').value || ''),
+                    webdav_url: String(document.getElementById('webdav_url').value || 'http://192.168.1.116/dav/duckassit/'),
+                    webdav_user: String(document.getElementById('webdav_user').value || ''),
+                    webdav_pass: String(document.getElementById('webdav_pass').value || ''),
+                    active_prompt_id: String(activePromptId || ''),
+                    prompt_presets: promptPresets
+                };
+
+                const jsonStr = JSON.stringify(exportData, null, 2);
+
+                // Copy to clipboard via Android interface and Web API
+                if (typeof AndroidSettings !== 'undefined' && AndroidSettings.copyToClipboard) {
+                    AndroidSettings.copyToClipboard(jsonStr);
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(jsonStr).catch(e => console.warn(e));
+                }
+
+                // Also trigger download of .json file
+                try {
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'duckassist_parametros.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 200);
+                } catch (e) {
+                    console.warn('File download error', e);
+                }
+
+                // Show status feedback
+                const statusMsg = document.getElementById('exportStatusMsg');
+                if (statusMsg) {
+                    statusMsg.style.display = 'block';
+                    setTimeout(() => {
+                        statusMsg.style.display = 'none';
+                    }, 3500);
+                }
+            } catch (err) {
+                console.error('Error al exportar JSON:', err);
+                if (typeof AndroidSettings !== 'undefined' && AndroidSettings.showToast) {
+                    AndroidSettings.showToast('Error al exportar parámetros JSON');
+                }
+            }
+        }
+
+        function toggleImportArea(show) {
+            const container = document.getElementById('importAreaContainer');
+            const statusMsg = document.getElementById('importStatusMsg');
+            if (!container) return;
+
+            const shouldShow = (typeof show === 'boolean') ? show : (container.style.display === 'none' || !container.style.display);
+            container.style.display = shouldShow ? 'block' : 'none';
+
+            if (statusMsg) {
+                statusMsg.style.display = 'none';
+            }
+
+            if (shouldShow) {
+                const textarea = document.getElementById('importJsonTextarea');
+                if (textarea) {
+                    setTimeout(() => {
+                        textarea.focus();
+                        textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                }
+            }
+        }
+
+        function processImportJson() {
+            const textarea = document.getElementById('importJsonTextarea');
+            const statusEl = document.getElementById('importStatusMsg');
+            if (!textarea || !statusEl) return;
+
+            const rawText = textarea.value.trim();
+
+            const showImportError = (msg) => {
+                statusEl.style.display = 'block';
+                statusEl.style.background = 'rgba(239, 68, 68, 0.12)';
+                statusEl.style.color = '#ef4444';
+                statusEl.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+                statusEl.innerText = msg;
+            };
+
+            if (!rawText) {
+                showImportError('Por favor, pega el contenido JSON que deseas importar.');
+                return;
+            }
+
+            let parsed;
+            try {
+                parsed = JSON.parse(rawText);
+            } catch (err) {
+                showImportError('Error: El contenido proporcionado no es un JSON válido.');
+                return;
+            }
+
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                showImportError('Error: Estructura incompatible. Se esperaba un objeto JSON de parámetros.');
+                return;
+            }
+
+            const knownKeys = [
+                'use_drawer_assistant', 'use_drawer_shared', 'tts_read_clipboard',
+                'trigger_voice_assistant', 'continue_last_chat', 'auto_focus_keyboard',
+                'rtl_resolver', 'use_new_upload', 'prompt_on_launch',
+                'shared_doc_suffix', 'ask_duck_suffix', 'active_prompt_id', 'prompt_presets',
+                'webdav_url', 'webdav_user', 'webdav_pass'
+            ];
+
+            const hasKnownKey = knownKeys.some(k => k in parsed);
+            if (!hasKnownKey) {
+                showImportError('Error: El JSON no contiene parámetros reconocibles de la aplicación.');
+                return;
+            }
+
+            // Validate presets if present
+            let validatedPresets = null;
+            if ('prompt_presets' in parsed) {
+                let presetsData = parsed.prompt_presets;
+                if (typeof presetsData === 'string') {
+                    try {
+                        presetsData = JSON.parse(presetsData);
+                    } catch (e) {
+                        showImportError('Error: Formato incompatible en la lista de prompts preestablecidos.');
+                        return;
+                    }
+                }
+                if (!Array.isArray(presetsData)) {
+                    showImportError('Error: Los prompts preestablecidos deben ser una lista (array).');
+                    return;
+                }
+                validatedPresets = [];
+                for (let i = 0; i < presetsData.length; i++) {
+                    const item = presetsData[i];
+                    if (!item || typeof item !== 'object') {
+                        showImportError('Error: Formato inválido en uno de los prompts del JSON.');
+                        return;
+                    }
+                    validatedPresets.push({
+                        id: String(item.id || ('preset_' + (i + 1) + '_' + Date.now())),
+                        title: String(item.title || ('Prompt ' + (i + 1))),
+                        shortcut: String(item.shortcut || ('/p' + (i + 1))),
+                        prompt: String(item.prompt || ''),
+                        use_count: typeof item.use_count === 'number' ? item.use_count : 0
+                    });
+                }
+            }
+
+            // Apply all valid parameters respecting exact data types
+            const booleanKeys = [
+                'use_drawer_assistant', 'use_drawer_shared', 'tts_read_clipboard',
+                'trigger_voice_assistant', 'continue_last_chat', 'auto_focus_keyboard',
+                'rtl_resolver', 'use_new_upload', 'prompt_on_launch'
+            ];
+
+            booleanKeys.forEach(key => {
+                if (key in parsed) {
+                    const el = document.getElementById(key);
+                    if (el) {
+                        el.checked = Boolean(parsed[key]);
+                    }
+                }
+            });
+
+            ['webdav_url', 'webdav_user', 'webdav_pass'].forEach(key => {
+                if (key in parsed) {
+                    const el = document.getElementById(key);
+                    if (el) {
+                        el.value = String(parsed[key] || '');
+                    }
+                }
+            });
+
+            if ('shared_doc_suffix' in parsed) {
+                const sharedEl = document.getElementById('shared_doc_suffix');
+                if (sharedEl) {
+                    sharedEl.value = String(parsed.shared_doc_suffix || '');
+                }
+            }
+
+            if (validatedPresets && validatedPresets.length > 0) {
+                promptPresets = validatedPresets;
+            } else if ('ask_duck_suffix' in parsed && (!promptPresets || promptPresets.length === 0)) {
+                promptPresets = [{
+                    id: 'preset_1',
+                    title: 'Principal',
+                    prompt: String(parsed.ask_duck_suffix || '')
+                }];
+            } else if ('ask_duck_suffix' in parsed && promptPresets && promptPresets.length > 0) {
+                const cur = promptPresets.find(p => p.id === activePromptId) || promptPresets[0];
+                if (cur) cur.prompt = String(parsed.ask_duck_suffix || '');
+            }
+
+            if ('active_prompt_id' in parsed && parsed.active_prompt_id) {
+                const found = promptPresets.find(p => p.id === String(parsed.active_prompt_id));
+                activePromptId = found ? found.id : (promptPresets[0] ? promptPresets[0].id : '');
+            } else if (promptPresets.length > 0 && !promptPresets.some(p => p.id === activePromptId)) {
+                activePromptId = promptPresets[0].id;
+            }
+
+            renderPresets();
+            syncMutualExclusivity();
+            autoSave();
+
+            // Display success feedback
+            statusEl.style.display = 'block';
+            statusEl.style.background = 'rgba(34, 197, 94, 0.12)';
+            statusEl.style.color = '#22c55e';
+            statusEl.style.border = '1px solid rgba(34, 197, 94, 0.3)';
+            statusEl.innerText = '✓ Parámetros importados correctamente.';
+
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.showToast) {
+                AndroidSettings.showToast('Parámetros importados correctamente');
+            }
+
+            setTimeout(() => {
+                toggleImportArea(false);
+                textarea.value = '';
+                statusEl.style.display = 'none';
+            }, 1800);
+        }
+
+        function cancel() {
+            autoSave();
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.dismissSettings) {
+                AndroidSettings.dismissSettings();
+            }
+        }
+
+        function openChatsViewer() {
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.openChatsViewer) {
+                AndroidSettings.openChatsViewer();
+            }
+        }
+
+        function openScriptsManager() {
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.openScriptsManager) {
+                AndroidSettings.openScriptsManager();
+            }
+        }
+
+        function openSupportPage() {
+            if (typeof AndroidSettings !== 'undefined' && AndroidSettings.openSupportPage) {
+                AndroidSettings.openSupportPage();
+            }
+        }
+    </script>
+</body>
+</html>

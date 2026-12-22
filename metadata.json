@@ -1,0 +1,6 @@
+{
+  "name": "duckAssist",
+  "description": "An Android client and assistant for DuckDuckGo AI chats and web services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

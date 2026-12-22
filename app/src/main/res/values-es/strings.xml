@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">duckAssist</string>
+    <string name="error_microsoft_google">El inicio de sesión mediante Google, Apple o Microsoft no es compatible</string>
+    <string name="error_copy">Por favor, seleccione y copie el texto manualmente</string>
+    <!-- StarDialog -->
+    <string name="dialog_OK_button">Aceptar</string>
+    <string name="dialog_NO_button">No</string>
+    <string name="dialog_Later_button">Más tarde</string>
+    <string name="dialog_StarOnGitHub">¿Te gusta esta aplicación? Deja una estrella en GitHub o invita al desarrollador a un café.</string>
+    <string name="download">Descarga iniciada:</string>
+    <string name="all_urls">Todas las URLs permitidas</string>
+    <string name="urls_restricted">URLs restringidas</string>
+    <string name="url_copied">Copiado al portapapeles</string>
+</resources>
