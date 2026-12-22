@@ -1,0 +1,106 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4.2.2
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Leer la versión de la aplicación
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/.*versionName[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle | head -n 1)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Versión: $version"
+
+      - name: Preparar la firma de publicación si hay secretos
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            {
+              echo "signing.storeFile=release.keystore"
+              echo "signing.storePassword=$ANDROID_KEYSTORE_PASSWORD"
+              echo "signing.keyAlias=$ANDROID_KEY_ALIAS"
+              echo "signing.keyPassword=$ANDROID_KEY_PASSWORD"
+            } > local.properties
+            echo "Firma de publicación configurada desde los secretos."
+          else
+            echo "Sin secretos de firma: se usará la firma temporal de depuración."
+          fi
+
+      - name: Compilar la APK de publicación
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log
+
+      - name: Preparar la APK con su versión
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          test -n "$apk"
+          cp "$apk" "duckassist-$VERSION.apk"
+          ls -l "duckassist-$VERSION.apk"
+
+      - name: Subir el registro de compilación
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: registro-compilacion
+          path: build.log
+          if-no-files-found: warn
+
+      - name: Subir la APK como artefacto
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: duckassist-${{ steps.version.outputs.version }}-apk
+          path: duckassist-${{ steps.version.outputs.version }}.apk
+          if-no-files-found: error
+
+      - name: Publicar la APK en GitHub Release
+        uses: softprops/action-gh-release@v2.2.1
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: duckAssist v${{ steps.version.outputs.version }}
+          body: |
+            APK de duckAssist ${{ steps.version.outputs.version }} compilada automáticamente con GitHub Actions.
+
+            Sin telemetría ni analítica; solo se conecta a DuckDuckGo/Duck.ai y a los servicios que invoque el usuario.
+
+            — Ángel
+          files: duckassist-${{ steps.version.outputs.version }}.apk
+          fail_on_unmatched_files: true
